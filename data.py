@@ -1,5 +1,6 @@
 import os 
 import torch 
+import cv2
 from torch.utils.data import Dataset, DataLoader 
 from PIL import Image
 import albumentations as A
@@ -18,7 +19,6 @@ class LeafDataset(Dataset):
 
     def __getitem__(self,index):
         item = self.images[index]
-        print("w")
         img, mask = os.path.join(self.image_dir, item), os.path.join(self.mask_dir, os.path.splitext(item)[0] + ".png")
         
         image = Image.open(img).convert("RGB")
@@ -29,16 +29,21 @@ class LeafDataset(Dataset):
 
         if self.transform:
             aug = self.transform(image=image, mask=mask)
-            image=aug["image"]
-            mask=aug["mask"]
-        mask=(mask > 0).float()
+            image = aug["image"]
+            mask = aug["mask"]
 
-        return image,mask.unsqueeze(0)   
+        mask = (mask > 0.4).float()
+
+        if mask.ndim == 2:
+            mask = mask.unsqueeze(0)
+
+        return image, mask
 
 
 transfrm = A.Compose([
     A.Resize(256,256),
     A.VerticalFlip(p=0.5),
+    A.HorizontalFlip(p=0.5),
     A.Rotate(limit=30, p=0.5),
     A.RandomBrightnessContrast(p=0.3),
     A.GaussianBlur(p=0.2),
