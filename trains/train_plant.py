@@ -66,7 +66,6 @@ EPOCHS = 5
 best_acc = 0.0
 
 for epoch in range(EPOCHS):
-    # ===== TRAIN =====
     model.train()
     total_loss = 0.0
 
